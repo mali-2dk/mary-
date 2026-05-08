@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程管理 - 完整CRUD</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .panel h3 {
+            margin-top: 0;
+            color: #3498db;
+            border-left: 4px solid #3498db;
+            padding-left: 12px;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-end;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 120px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 4px;
+        }
+        input, button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+        }
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        .query-btn {
+            background-color: #2ecc71;
+        }
+        .query-btn:hover {
+            background-color: #27ae60;
+        }
+        .msg {
+            margin-left: 10px;
+            font-size: 13px;
+        }
+        .success {
+            color: #27ae60;
+        }
+        .error {
+            color: #e74c3c;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #ecf0f1;
+            font-weight: 600;
+        }
+        .action-buttons button {
+            margin-right: 5px;
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #95a5a6;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📖 课程信息管理（增删改查）</h1>
+
+    <!-- 添加课程 -->
+    <div class="panel">
+        <h3>➕ 添加课程</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>课程号 *</label>
+                <input type="text" id="addCno" placeholder="例：CS101">
+            </div>
+            <div class="form-group">
+                <label>课程名 *</label>
+                <input type="text" id="addCname" placeholder="例：Java程序设计">
+            </div>
+            <div class="form-group">
+                <label>学分</label>
+                <input type="number" step="0.5" id="addCredit" placeholder="3.0">
+            </div>
+            <div class="form-group">
+                <label>学时</label>
+                <input type="number" id="addHours" placeholder="48">
+            </div>
+            <div class="form-group">
+                <button onclick="addCourse()">添加课程</button>
+            </div>
+        </div>
+        <div id="addMsg" class="msg"></div>
+    </div>
+
+    <!-- 修改课程 -->
+    <div class="panel">
+        <h3>✏️ 修改课程</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>课程号 * (必填，用于定位)</label>
+                <input type="text" id="updateCno" placeholder="课程号">
+            </div>
+            <div class="form-group">
+                <label>新课程名</label>
+                <input type="text" id="updateCname" placeholder="新课程名">
+            </div>
+            <div class="form-group">
+                <label>新学分</label>
+                <input type="number" step="0.5" id="updateCredit" placeholder="新学分">
+            </div>
+            <div class="form-group">
+                <label>新学时</label>
+                <input type="number" id="updateHours" placeholder="新学时">
+            </div>
+            <div class="form-group">
+                <button onclick="updateCourse()">保存修改</button>
+            </div>
+        </div>
+        <div id="updateMsg" class="msg"></div>
+    </div>
+
+    <!-- 删除课程 -->
+    <div class="panel">
+        <h3>🗑️ 删除课程</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>课程号</label>
+                <input type="text" id="delCno" placeholder="要删除的课程号">
+            </div>
+            <div class="form-group">
+                <button class="delete-btn" onclick="deleteCourse()">删除课程</button>
+            </div>
+        </div>
+        <div id="delMsg" class="msg"></div>
+    </div>
+
+    <!-- 查询课程 -->
+    <div class="panel">
+        <h3>🔍 查询课程</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>课程号</label>
+                <input type="text" id="getCno" placeholder="输入课程号">
+            </div>
+            <div class="form-group">
+                <button class="query-btn" onclick="getCourse()">查询单个</button>
+                <button onclick="listAllCourses()">查询全部</button>
+            </div>
+        </div>
+        <div id="getMsg" class="msg"></div>
+    </div>
+
+    <!-- 课程列表 -->
+    <div class="panel">
+        <h3>📋 课程列表</h3>
+        <table id="courseTable">
+            <thead>
+                <tr>
+                    <th>课程号</th>
+                    <th>课程名</th>
+                    <th>学分</th>
+                    <th>学时</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 动态填充 -->
+            </tbody>
+        </table>
+    </div>
+    <div class="footer">
+        后端API前缀：/DaoTest/demo/course/
+    </div>
+</div>
+
+<script>
+    // 通用请求函数 (POST application/x-www-form-urlencoded)
+    async function postRequest(url, data) {
+        const formBody = new URLSearchParams(data).toString();
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formBody
+        });
+        return await response.json();
+    }
+
+    // 通用GET请求 (用于查询)
+    async function getRequest(url) {
+        const response = await fetch(url);
+        return await response.json();
+    }
+
+    // 添加课程
+    async function addCourse() {
+        const cno = document.getElementById('addCno').value.trim();
+        const cname = document.getElementById('addCname').value.trim();
+        const credit = document.getElementById('addCredit').value;
+        const hours = document.getElementById('addHours').value;
+
+        if (!cno || !cname) {
+            showMsg('addMsg', '课程号和课程名不能为空！', 'error');
+            return;
+        }
+
+        const data = { cno, cname };
+        if (credit !== '') data.credit = credit;
+        if (hours !== '') data.hours = hours;
+
+        const res = await postRequest('/DaoTest/demo/course/add', data);
+        if (res.code === 0) {
+            showMsg('addMsg', '添加成功！', 'success');
+            // 清空添加表单
+            document.getElementById('addCno').value = '';
+            document.getElementById('addCname').value = '';
+            document.getElementById('addCredit').value = '';
+            document.getElementById('addHours').value = '';
+            listAllCourses(); // 刷新列表
+        } else {
+            showMsg('addMsg', '添加失败：' + (res.message || '未知错误'), 'error');
+        }
+    }
+
+    // 修改课程
+    async function updateCourse() {
+        const cno = document.getElementById('updateCno').value.trim();
+        if (!cno) {
+            showMsg('updateMsg', '请输入要修改的课程号！', 'error');
+            return;
+        }
+        const data = { cno };
+        const cname = document.getElementById('updateCname').value.trim();
+        if (cname) data.cname = cname;
+        const credit = document.getElementById('updateCredit').value;
+        if (credit !== '') data.credit = credit;
+        const hours = document.getElementById('updateHours').value;
+        if (hours !== '') data.hours = hours;
+
+        const res = await postRequest('/DaoTest/demo/course/update', data);
+        if (res.code === 0) {
+            showMsg('updateMsg', '修改成功！', 'success');
+            // 清空修改表单
+            document.getElementById('updateCno').value = '';
+            document.getElementById('updateCname').value = '';
+            document.getElementById('updateCredit').value = '';
+            document.getElementById('updateHours').value = '';
+            listAllCourses();
+        } else {
+            showMsg('updateMsg', '修改失败：' + (res.message || '未知错误'), 'error');
+        }
+    }
+
+    // 删除课程
+    async function deleteCourse() {
+        const cno = document.getElementById('delCno').value.trim();
+        if (!cno) {
+            showMsg('delMsg', '请输入要删除的课程号！', 'error');
+            return;
+        }
+        const res = await postRequest('/DaoTest/demo/course/delete', { cno });
+        if (res.code === 0) {
+            showMsg('delMsg', '删除成功！', 'success');
+            document.getElementById('delCno').value = '';
+            listAllCourses();
+        } else {
+            showMsg('delMsg', '删除失败：' + (res.message || '课程号不存在'), 'error');
+        }
+    }
+
+    // 查询单个课程
+    async function getCourse() {
+        const cno = document.getElementById('getCno').value.trim();
+        if (!cno) {
+            showMsg('getMsg', '请输入课程号！', 'error');
+            return;
+        }
+        const res = await getRequest('/DaoTest/demo/course/get?cno=' + encodeURIComponent(cno));
+        if (res.code === 0 && res.data) {
+            const c = res.data;
+            showMsg('getMsg', `查询结果：${c.cno} | ${c.cname} | 学分：${c.credit} | 学时：${c.hours}`, 'success');
+        } else {
+            showMsg('getMsg', '未找到该课程', 'error');
+        }
+    }
+
+    // 查询所有课程并渲染表格
+    async function listAllCourses() {
+        const res = await getRequest('/DaoTest/demo/course/list');
+        const tbody = document.querySelector('#courseTable tbody');
+        tbody.innerHTML = '';
+        if (res.code === 0 && Array.isArray(res.data)) {
+            res.data.forEach(course => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = course.cno || '';
+                row.insertCell(1).innerText = course.cname || '';
+                row.insertCell(2).innerText = course.credit != null ? course.credit : '';
+                row.insertCell(3).innerText = course.hours != null ? course.hours : '';
+                // 操作按钮：删除、修改（填充到修改表单）
+                const actionCell = row.insertCell(4);
+                actionCell.className = 'action-buttons';
+
+                const editBtn = document.createElement('button');
+                editBtn.innerText = '编辑';
+                editBtn.style.backgroundColor = '#f39c12';
+                editBtn.onclick = () => fillUpdateForm(course);
+                actionCell.appendChild(editBtn);
+
+                const delBtn = document.createElement('button');
+                delBtn.innerText = '删除';
+                delBtn.className = 'delete-btn';
+                delBtn.onclick = () => quickDelete(course.cno);
+                actionCell.appendChild(delBtn);
+            });
+        } else {
+            tbody.innerHTML = '<tr><td colspan="5">暂无数据</td></tr>';
+        }
+    }
+
+    // 辅助：填充修改表单
+    function fillUpdateForm(course) {
+        document.getElementById('updateCno').value = course.cno || '';
+        document.getElementById('updateCname').value = course.cname || '';
+        document.getElementById('updateCredit').value = course.credit != null ? course.credit : '';
+        document.getElementById('updateHours').value = course.hours != null ? course.hours : '';
+        // 滚动到修改面板
+        document.querySelector('.panel:nth-of-type(2)').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 快速删除（带确认）
+    async function quickDelete(cno) {
+        if (confirm(`确定要删除课程 ${cno} 吗？`)) {
+            const res = await postRequest('/DaoTest/demo/course/delete', { cno });
+            if (res.code === 0) {
+                showMsg('delMsg', '删除成功', 'success');
+                listAllCourses();
+            } else {
+                showMsg('delMsg', '删除失败：' + (res.message || '未知错误'), 'error');
+            }
+        }
+    }
+
+    // 显示消息
+    function showMsg(elementId, message, type) {
+        const el = document.getElementById(elementId);
+        el.innerText = message;
+        el.className = `msg ${type}`;
+        setTimeout(() => {
+            el.innerText = '';
+            el.className = 'msg';
+        }, 3000);
+    }
+
+    // 页面加载时显示所有课程
+    listAllCourses();
+</script>
+</body>
+</html>

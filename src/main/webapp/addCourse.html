@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加课程 - 四层架构拓展</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f3;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            padding: 30px 40px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            border-left: 5px solid #3498db;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 22px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.2);
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result {
+            margin-top: 25px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            font-size: 14px;
+        }
+        .result.success {
+            background-color: #d5f5e3;
+            color: #1e8449;
+            border-left: 5px solid #2ecc71;
+        }
+        .result.error {
+            background-color: #fadbd8;
+            color: #c0392b;
+            border-left: 5px solid #e74c3c;
+        }
+        .info {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #95a5a6;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>📖 添加课程信息</h2>
+    <form id="courseForm">
+        <div class="form-group">
+            <label>课程号 *</label>
+            <input type="text" name="cno" id="cno" required placeholder="例：CS101">
+        </div>
+        <div class="form-group">
+            <label>课程名 *</label>
+            <input type="text" name="cname" id="cname" required placeholder="例：Java程序设计">
+        </div>
+        <div class="form-group">
+            <label>学分</label>
+            <input type="number" step="0.5" name="credit" id="credit" placeholder="例：3.0">
+            <div class="info">支持小数，如 2.5</div>
+        </div>
+        <div class="form-group">
+            <label>学时</label>
+            <input type="number" name="hours" id="hours" placeholder="例：48">
+        </div>
+        <button type="submit">➕ 提交课程</button>
+    </form>
+    <div id="result" class="result"></div>
+    <div class="footer">
+        请求地址：POST /DaoTest/demo/Course/Add
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('courseForm');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const cno = document.getElementById('cno').value.trim();
+        const cname = document.getElementById('cname').value.trim();
+        const credit = document.getElementById('credit').value;
+        const hours = document.getElementById('hours').value;
+
+        if (!cno || !cname) {
+            resultDiv.innerHTML = '❌ 课程号和课程名不能为空！';
+            resultDiv.className = 'result error';
+            resultDiv.style.display = 'block';
+            return;
+        }
+
+        const formData = new URLSearchParams();
+        formData.append('cno', cno);
+        formData.append('cname', cname);
+        if (credit !== '') formData.append('credit', credit);
+        if (hours !== '') formData.append('hours', hours);
+
+        try {
+            const response = await fetch('/DaoTest/demo/Course/Add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData.toString()
+            });
+            const text = await response.text();
+            let json;
+            try {
+                json = JSON.parse(text);
+            } catch (e) {
+                resultDiv.innerHTML = `⚠️ 服务器响应非JSON格式：<br>${text.substring(0, 200)}`;
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+                return;
+            }
+            if (json.code === 0) {
+                resultDiv.innerHTML = `✅ 课程添加成功！<br>课程号：${cno}，影响行数：${json.data}`;
+                resultDiv.className = 'result success';
+                // 如果需要清空表单，取消下面注释
+                // document.getElementById('courseForm').reset();
+            } else {
+                resultDiv.innerHTML = `❌ 添加失败<br>错误信息：${json.message || '未知错误'}`;
+                resultDiv.className = 'result error';
+            }
+        } catch (err) {
+            resultDiv.innerHTML = `❌ 网络或服务器错误：${err.message}`;
+            resultDiv.className = 'result error';
+        }
+        resultDiv.style.display = 'block';
+    });
+</script>
+</body>
+</html>

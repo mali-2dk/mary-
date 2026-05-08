@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加学生 - 四层架构演示</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 30px 40px;
+        }
+        h2 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #2c3e50;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #1e3c72;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(30,60,114,0.2);
+        }
+        button {
+            background-color: #1e3c72;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #0f2b4f;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #e9ecef;
+            display: none;
+            word-break: break-all;
+        }
+        .result.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .result.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>📚 添加学生信息</h2>
+    <form id="studentForm">
+        <div class="form-group">
+            <label>学号 *</label>
+            <input type="text" name="no" id="no" required placeholder="例如：20240001">
+        </div>
+        <div class="form-group">
+            <label>姓名 *</label>
+            <input type="text" name="name" id="name" required placeholder="张三">
+        </div>
+        <div class="form-group">
+            <label>性别</label>
+            <select name="gender" id="gender">
+                <option value="">请选择</option>
+                <option value="男">男</option>
+                <option value="女">女</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>年龄</label>
+            <input type="number" name="age" id="age" placeholder="例如：20">
+        </div>
+        <div class="form-group">
+            <label>所在系</label>
+            <input type="text" name="dept" id="dept" placeholder="计算机系">
+        </div>
+        <button type="submit">✅ 提交学生信息</button>
+    </form>
+    <div id="result" class="result"></div>
+    <div class="footer">
+        请求地址：POST /DaoTest/demo/Student/Add
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('studentForm');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        // 收集表单数据
+        const formData = new URLSearchParams();
+        formData.append('no', document.getElementById('no').value.trim());
+        formData.append('name', document.getElementById('name').value.trim());
+        formData.append('gender', document.getElementById('gender').value);
+        formData.append('age', document.getElementById('age').value);
+        formData.append('dept', document.getElementById('dept').value.trim());
+
+        try {
+            const response = await fetch('/DaoTest/demo/Student/Add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: formData.toString()
+            });
+            const text = await response.text();
+            let json;
+            try {
+                json = JSON.parse(text);
+            } catch (e) {
+                resultDiv.innerHTML = `<strong>服务器返回非JSON：</strong><br>${text}`;
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+                return;
+            }
+            if (json.code === 0) {
+                resultDiv.innerHTML = `<strong>✅ 添加成功！</strong><br>影响行数：${json.data}<br>${json.message || ''}`;
+                resultDiv.className = 'result success';
+                // 可选：清空表单（保留数据便于连续添加）
+                // form.reset();
+            } else {
+                resultDiv.innerHTML = `<strong>❌ 添加失败</strong><br>错误信息：${json.message || '未知错误'}`;
+                resultDiv.className = 'result error';
+            }
+        } catch (error) {
+            resultDiv.innerHTML = `<strong>❌ 请求异常</strong><br>${error.message}`;
+            resultDiv.className = 'result error';
+        }
+        resultDiv.style.display = 'block';
+    });
+</script>
+</body>
+</html>
